@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import Storefront from './Storefront';
+import { Html5Qrcode } from 'html5-qrcode';
 import {
   ShoppingBag,
   PlusCircle,
   Package,
   Receipt,
-  Search,
   Trash2,
   Plus,
   Minus,
@@ -19,7 +19,8 @@ import {
   ImagePlus,
   X,
   Tag,
-  Calendar
+  Calendar,
+  Camera
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000' : '');
@@ -38,7 +39,7 @@ const CATEGORIES = [
   'Girls Fashion'
 ];
 
-// Simple Built-in Code39 Barcode SVG Generator (No extra npm package needed)
+// Simple Built-in Code39 Barcode SVG Generator
 function BarcodeSVG({ code }) {
   const CODE39 = {
     '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
@@ -68,7 +69,7 @@ function BarcodeSVG({ code }) {
       }
       x += width;
     }
-    x += 1.5; // inter-character gap
+    x += 1.5;
   }
 
   return (
@@ -97,6 +98,7 @@ export default function App() {
   const [lastReceipt, setLastReceipt] = useState(null);
   const [barcodeLabelItem, setBarcodeLabelItem] = useState(null);
   const [toast, setToast] = useState(null);
+  const [showScanner, setShowScanner] = useState(false);
 
   const searchInputRef = useRef(null);
 
@@ -149,6 +151,43 @@ export default function App() {
       }
     }
   }, [showPOS, activeTab]);
+
+  // Camera Barcode Scanner Effect
+  useEffect(() => {
+    if (!showScanner) return;
+
+    const html5QrCode = new Html5Qrcode('camera-barcode-reader');
+    html5QrCode
+      .start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 260, height: 120 } },
+        (decodedText) => {
+          const code = decodedText.trim().toLowerCase();
+          const matched = products.find(
+            (p) => p.sku && p.sku.toLowerCase() === code
+          );
+          if (matched) {
+            addToCart(matched);
+          } else {
+            setSearchTerm(decodedText);
+            showToast(`Barcode (${decodedText}) සොයාගත නොහැක!`, 'error');
+          }
+          html5QrCode.stop().catch(() => {});
+          setShowScanner(false);
+        },
+        () => {}
+      )
+      .catch(() => {
+        showToast('Camera open කළ නොහැක. Camera permission allow කරන්න!', 'error');
+        setShowScanner(false);
+      });
+
+    return () => {
+      if (html5QrCode.isScanning) {
+        html5QrCode.stop().catch(() => {});
+      }
+    };
+  }, [showScanner, products]);
 
   // Handle Multiple Photos Upload (Max 3 photos, resized for fast loading)
   const handleMultipleImageUpload = (e) => {
@@ -514,6 +553,13 @@ export default function App() {
                     className="w-full bg-gray-900 border-2 border-amber-400/50 rounded-xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:border-amber-400"
                   />
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowScanner(true)}
+                  className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold px-4 py-2.5 rounded-xl text-sm transition shrink-0"
+                >
+                  <Camera className="w-4 h-4" /> Scan
+                </button>
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
@@ -704,7 +750,7 @@ export default function App() {
           </div>
         )}
 
-        {/* ================= TAB 2: INVENTORY / STOCK MANAGEMENT ================= */}
+      {/* ================= TAB 2: INVENTORY / STOCK MANAGEMENT ================= */}
         {activeTab === 'inventory' && (
           <div className="space-y-6">
             {lowStockItems.length > 0 && (
@@ -808,14 +854,13 @@ export default function App() {
           </div>
         )}
 
-        {/* ================= TAB 3: ADD NEW STOCK (MULTIPLE PHOTOS) ================= */}
+        {/* ================= TAB 3: ADD NEW STOCK ================= */}
         {activeTab === 'add' && (
           <div className="max-w-2xl mx-auto bg-gray-900 border border-gray-800 rounded-2xl p-6">
             <h2 className="text-xl font-bold text-amber-400 mb-6">
               නව ඇඳුම් / අයිතම Stock එකට සහ Website එකට එක් කරන්න
             </h2>
             <form onSubmit={handleAddProduct} className="space-y-4">
-              {/* Multiple Photo Upload Box (Max 3) */}
               <div className="bg-gray-950 border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-xl p-5 text-center transition">
                 <label className="cursor-pointer flex flex-col items-center gap-2">
                   <ImagePlus className="w-9 h-9 text-amber-400" />
@@ -1008,11 +1053,9 @@ export default function App() {
             </form>
           </div>
         )}
-
         {/* ================= TAB 4: DAILY & TOTAL SALES REPORT ================= */}
         {activeTab === 'sales' && (
           <div className="space-y-6">
-            {/* Today's Highlight Summary */}
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" /> අද දවසේ වාර්තාව (Today's Summary —{' '}
@@ -1040,7 +1083,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* All-Time Summary */}
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
                 සමස්ත ව්‍යාපාර වාර්තාව (All-Time Totals)
@@ -1067,7 +1109,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Bills History Table */}
             <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -1229,6 +1270,31 @@ export default function App() {
                 Close
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= CAMERA BARCODE SCANNER MODAL ================= */}
+      {showScanner && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 w-full max-w-md text-center shadow-2xl">
+            <h3 className="text-lg font-bold text-amber-400 mb-1">
+              Barcode Scan කරන්න
+            </h3>
+            <p className="text-xs text-gray-400 mb-4">
+              Tag එකේ Barcode එක කොටුව ඇතුළට අල්ලන්න
+            </p>
+            <div
+              id="camera-barcode-reader"
+              className="w-full rounded-xl overflow-hidden bg-black"
+            />
+            <button
+              type="button"
+              onClick={() => setShowScanner(false)}
+              className="mt-4 w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs transition"
+            >
+              Close Camera
+            </button>
           </div>
         </div>
       )}
