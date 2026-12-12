@@ -25,14 +25,29 @@ const verifyOwner = (req, res, next) => {
   next();
 };
 
-// MongoDB Connection (Local හෝ Cloud Atlas දෙකටම වැඩ කරයි)
+// MongoDB Connection (Cached for Vercel Serverless + Local)
 const MONGO_URI =
   process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/zavero_fashion';
 
-mongoose
-  .connect(MONGO_URI)
-  .then(() => console.log('✅ MongoDB Connected: zavero_fashion'))
-  .catch((err) => console.error('❌ MongoDB Connection Error:', err));
+let cachedDb = null;
+const connectDB = async () => {
+  if (cachedDb && mongoose.connection.readyState === 1) {
+    return cachedDb;
+  }
+  cachedDb = await mongoose.connect(MONGO_URI);
+  console.log('✅ MongoDB Connected: zavero_fashion');
+  return cachedDb;
+};
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('❌ MongoDB Connection Error:', err);
+    res.status(500).json({ message: 'Database connection failed' });
+  }
+});
 
 // ==========================================
 // 0. OWNER PASSWORD VERIFICATION ROUTE
@@ -200,12 +215,16 @@ app.get('/api/sales', verifyOwner, async (req, res) => {
   }
 });
 
-// Health check route for Render hosting
-app.get('/', (req, res) => {
-  res.send('ZAVERO FASHION Backend API is running!');
+// Health check route
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'ZAVERO FASHION Backend API is running!' });
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 ZAVERO FASHION Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🚀 ZAVERO FASHION Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

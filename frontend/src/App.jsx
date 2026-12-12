@@ -22,8 +22,9 @@ import {
   Calendar
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000' : '');
 const API_URL = `${API_BASE}/api`;
+axios.defaults.headers.common['x-admin-key'] = 'SHASHINIKA2004@';
 
 const CATEGORIES = [
   'T-Shirts',
