@@ -214,6 +214,30 @@ app.get('/api/sales', verifyOwner, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+// Owner Only: Delete a sale & restore remaining stock
+app.delete('/api/sales/:id', verifyOwner, async (req, res) => {
+  try {
+    const sale = await Sale.findById(req.params.id);
+    if (!sale) {
+      return res.status(404).json({ message: 'Bill not found' });
+    }
+
+    // Restore stock & reduce soldCount if product still exists
+    for (const item of sale.items) {
+      await Product.findByIdAndUpdate(item.productId, {
+        $inc: {
+          remainingStock: item.quantity,
+          soldCount: -item.quantity
+        }
+      });
+    }
+
+    await Sale.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Bill deleted and stock restored!' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 // Health check route
 app.get('/api/health', (req, res) => {
