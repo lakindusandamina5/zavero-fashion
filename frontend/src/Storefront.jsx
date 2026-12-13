@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
+import Snowfall from './components/Snowfall';
 
 const API_BASE = import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000' : '');
 
@@ -216,7 +217,6 @@ function ProductCard({ item, t, onWhatsAppOrder }) {
     </div>
   );
 }
-
 export default function Storefront({ products, onOpenPOS }) {
   const [lang, setLang] = useState('en');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -269,6 +269,9 @@ export default function Storefront({ products, onOpenPOS }) {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f0] font-sans selection:bg-amber-400 selection:text-black">
+      {/* Auto-Seasonal Festive Effects */}
+      <Snowfall />
+
       {/* Top Navigation Bar */}
       <nav className="sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-amber-500/20 px-4 sm:px-6 py-4">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
