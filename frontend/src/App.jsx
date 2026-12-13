@@ -214,7 +214,7 @@ export default function App() {
               <p className="text-xs text-gray-500">
                 Amandoluwa Road, Awariyawatta
               </p>
-              <p className="text-xs text-gray-500">Tel: 074 306 5024</p>
+              <p className="text-xs text-gray-500">Tel: 076 373 7001</p>
               <div className="border-y border-dashed border-gray-400 my-3 py-2 text-left text-xs space-y-1">
                 <p>
                   <strong>Bill No:</strong> {lastReceipt.billNumber}
