@@ -12,7 +12,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
 // Owner Password Security Middleware
-const OWNER_PASSWORD = process.env.OWNER_PASSWORD || 'Lakindu2004@';
+const OWNER_PASSWORD = 'Lakindu2004@';
 
 const verifyOwner = (req, res, next) => {
   const adminKey = req.headers['x-admin-key'];
