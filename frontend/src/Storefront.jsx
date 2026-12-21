@@ -60,7 +60,7 @@ const TEXT = {
     phoneTitle: 'Call / WhatsApp',
     hoursTitle: 'Opening Hours',
     hoursVal: 'Daily: 9:30 AM – 8:30 PM',
-    callNow: 'Call Now (0763737001)',
+    callNow: 'Call Now (0743065024)',
     openMaps: 'Open Google Maps'
   },
   si: {
@@ -91,7 +91,7 @@ const TEXT = {
     phoneTitle: 'දුරකථන / WhatsApp',
     hoursTitle: 'විවෘත වේලාවන්',
     hoursVal: 'දිනපතා: පෙ.ව. 9:30 – ප.ව. 8:30',
-    callNow: 'දැන්ම අමතන්න (0763737001)',
+    callNow: 'දැන්ම අමතන්න (0743065024)',
     openMaps: 'Google Maps බලන්න'
   }
 };
@@ -236,7 +236,7 @@ export default function Storefront({ products, onOpenPOS }) {
       ? `Hello ZAVERO FASHION! 👋 I'm interested in:\n*${product.name}* (${product.sku})\nSize: ${product.size || 'Any'}\nPrice: Rs. ${product.sellingPrice.toLocaleString()}\nIs it available?`
       : `Hello ZAVERO FASHION! 👋 I would like to inquire about your collection.`;
     window.open(
-      `https://wa.me/94763737001?text=${encodeURIComponent(text)}`,
+      `https://wa.me/94743065024?text=${encodeURIComponent(text)}`,
       '_blank'
     );
   };
@@ -460,7 +460,7 @@ export default function Storefront({ products, onOpenPOS }) {
               <Phone className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-sm font-bold text-white">{t.phoneTitle}</h4>
-                <p className="text-sm text-gray-400">076 373 7001</p>
+                <p className="text-sm text-gray-400">074 306 5024</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -474,7 +474,7 @@ export default function Storefront({ products, onOpenPOS }) {
 
           <div className="flex flex-col gap-3">
             <a
-              href="tel:0763737001"
+              href="tel:0743065024"
               className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs tracking-[0.15em] uppercase py-3.5 rounded-xl text-center transition"
             >
               {t.callNow}
